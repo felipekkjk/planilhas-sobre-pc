@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard de Vendas</title>
+
+    <style>
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:Arial, Helvetica, sans-serif;
+        }
+
+        body{
+            background:#f4f6f9;
+            padding:30px;
+        }
+
+        h1{
+            text-align:center;
+            margin-bottom:10px;
+            color:#2c3e50;
+        }
+
+        .subtitulo{
+            text-align:center;
+            color:#777;
+            margin-bottom:30px;
+        }
+
+        .indicadores{
+            display:grid;
+            grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+            gap:20px;
+            margin-bottom:30px;
+        }
+
+        .card{
+            background:white;
+            padding:20px;
+            border-radius:12px;
+            box-shadow:0 2px 8px rgba(0,0,0,.1);
+            text-align:center;
+        }
+
+        .card h3{
+            color:#555;
+            margin-bottom:10px;
+        }
+
+        .valor{
+            font-size:28px;
+            font-weight:bold;
+            color:#27ae60;
+        }
+
+        table{
+            width:100%;
+            border-collapse:collapse;
+            background:white;
+            border-radius:10px;
+            overflow:hidden;
+        }
+
+        thead{
+            background:#34495e;
+            color:white;
+        }
+
+        th,td{
+            padding:15px;
+            text-align:center;
+            border-bottom:1px solid #ddd;
+        }
+
+        tbody tr:hover{
+            background:#f9f9f9;
+        }
+
+        img{
+            width:70px;
+            height:70px;
+            border-radius:8px;
+            object-fit:cover;
+        }
+
+    </style>
+</head>
+<body>
+
+    <h1>Painel de Controle de Vendas</h1>
+    <p class="subtitulo">Loja de Informática</p>
+
+    <section class="indicadores">
+
+        <div class="card">
+            <h3>Total Geral</h3>
+            <div class="valor" id="totalGeral">R$ 0,00</div>
+        </div>
+
+        <div class="card">
+            <h3>Faturamento Componentes</h3>
+            <div class="valor" id="totalComponentes">R$ 0,00</div>
+        </div>
+
+        <div class="card">
+            <h3>Produtos Componentes</h3>
+            <div class="valor" id="quantidadeComponentes">0</div>
+        </div>
+
+        <div class="card">
+            <h3>Itens Vendidos</h3>
+            <div class="valor" id="itensVendidos">0</div>
+        </div>
+
+        <div class="card">
+            <h3>Melhor Vendedor</h3>
+            <div class="valor" id="melhorVendedor">-</div>
+        </div>
+
+    </section>
+
+    <table>
+
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Produto</th>
+                <th>Categoria</th>
+                <th>Preço</th>
+                <th>Quantidade</th>
+                <th>Total Venda</th>
+                <th>Foto</th>
+                <th>Vendedor</th>
+            </tr>
+        </thead>
+
+        <tbody id="tabelaVendas"></tbody>
+
+    </table>
+
+<script>
+
+const vendas = [
+
+{
+    id:1,
+    produto:"Mouse Gamer",
+    categoria:"Periféricos",
+    preco:120,
+    quantidade:5,
+    vendedor:"Ana",
+    foto:"https://row.hyperx.com/cdn/shop/files/hyperx_pulsefire_core_white_pink_2_back_angled.jpg?v=1732516884"
+},
+
+{
+    id:2,
+    produto:"Teclado Mecânico",
+    categoria:"Periféricos",
+    preco:250,
+    quantidade:3,
+    vendedor:"Carlos",
+    foto:"https://i.promobit.com.br/168/889916390616231585506399676621.png"
+},
+
+{
+    id:3,
+    produto:"Memória RAM 16GB",
+    categoria:"Componentes",
+    preco:320,
+    quantidade:4,
+    vendedor:"Ana",
+    foto:"https://http2.mlstatic.com/D_Q_NP_612860-MLA85310511513_052025-O.webp"
+},
+
+{
+    id:4,
+    produto:"SSD 1TB",
+    categoria:"Componentes",
+    preco:450,
+    quantidade:2,
+    vendedor:"Bruno",
+    foto:"https://cdn.awsli.com.br/2750/2750910/produto/312777420/mainimages2-1-f4d6n8v4c4.png"
+},
+
+{
+    id:5,
+    produto:"Monitor 24",
+    categoria:"Monitores",
+    preco:850,
+    quantidade:2,
+    vendedor:"Carlos",
+    foto:"https://images5.kabum.com.br/produtos/fotos/sync_mirakl/471635/Monitor-Gamer-Mitsushiba-24-Polegadas-LED-1920-x-1080-60hz-Multim-dia-FHD-HDMI-VGA_1697837887_gg.jpg"
+},
+
+{
+    id:6,
+    produto:"Placa de Vídeo",
+    categoria:"Componentes",
+    preco:2300,
+    quantidade:1,
+    vendedor:"Bruno",
+    foto:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTgk-Ktbft7Ei8f1Zf7nReHLnxH8lMRosnAY7liubnwnw&s=10"
+}
+
+];
+
+const tabela = document.getElementById("tabelaVendas");
+
+let totalGeral = 0;
+let totalComponentes = 0;
+let quantidadeComponentes = 0;
+let itensVendidos = 0;
+
+const vendedores = {};
+
+vendas.forEach(venda => {
+
+    const totalVenda = venda.preco * venda.quantidade;
+
+    totalGeral += totalVenda;
+    itensVendidos += venda.quantidade;
+
+    if(venda.categoria === "Componentes"){
+        totalComponentes += totalVenda;
+        quantidadeComponentes++;
+    }
+
+    vendedores[venda.vendedor] =
+        (vendedores[venda.vendedor] || 0) + totalVenda;
+
+    tabela.innerHTML += `
+        <tr>
+            <td>${venda.id}</td>
+            <td>${venda.produto}</td>
+            <td>${venda.categoria}</td>
+            <td>${formatarMoeda(venda.preco)}</td>
+            <td>${venda.quantidade}</td>
+            <td>${formatarMoeda(totalVenda)}</td>
+            <td>
+                <img src="${venda.foto}">
+            </td>
+            <td>${venda.vendedor}</td>
+        </tr>
+    `;
+});
+
+let melhorVendedor = "";
+let maiorValor = 0;
+
+for(const vendedor in vendedores){
+
+    if(vendedores[vendedor] > maiorValor){
+        maiorValor = vendedores[vendedor];
+        melhorVendedor = vendedor;
+    }
+}
+
+document.getElementById("totalGeral").innerText =
+    formatarMoeda(totalGeral);
+
+document.getElementById("totalComponentes").innerText =
+    formatarMoeda(totalComponentes);
+
+document.getElementById("quantidadeComponentes").innerText =
+    quantidadeComponentes;
+
+document.getElementById("itensVendidos").innerText =
+    itensVendidos;
+
+document.getElementById("melhorVendedor").innerText =
+    melhorVendedor;
+
+function formatarMoeda(valor){
+    return valor.toLocaleString(
+        "pt-BR",
+        {
+            style:"currency",
+            currency:"BRL"
+        }
+    );
+}
+
+</script>
+
+</body>
+</html>
